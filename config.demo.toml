@@ -1,0 +1,85 @@
+# Describes the target form. To use this tool on a different portal, copy this
+# file and change the URL, the selectors and the column names. No Python needed.
+
+sheet = "Clients"                      # worksheet to read (header in row 1)
+
+[portal]
+url = "http://127.0.0.1:8000/register"
+submit_selector = "#submit"            # the button that sends the form
+success_selector = "#confirmation"     # appears when the portal accepts the record
+reference_selector = "#reference"      # optional: text copied into the log
+error_selector = ".field-error"        # appears when the portal rejects the record
+timeout_ms = 20000                     # how long to wait for each step (slow PCs and networks need more)
+nav_retries = 2                        # page load retries (safe: nothing sent yet)
+fill_attempts = 2                      # tries per row before submit is pressed (safe: nothing sent yet)
+# load_timeout_ms = 60000              # how long to wait for the form to appear (default: 3 x timeout_ms)
+
+# One block per form field. 'column' is the spreadsheet header.
+# type: text (default) | select | checkbox | date
+# required, pattern, message, choices and zfill are checked BEFORE the browser
+# is touched, so obviously bad rows never reach the portal.
+
+[[fields]]
+column = "Full Name"
+selector = "#full_name"
+required = true
+
+[[fields]]
+column = "Email"
+selector = "#email"
+required = true
+pattern = '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+message = "Email address is not valid"
+
+[[fields]]
+column = "Phone"
+selector = "#phone"
+required = true
+pattern = '^0[\d\s()-]{8,14}$'
+message = "Phone must be an Australian number starting with 0"
+
+[[fields]]
+column = "Company"
+selector = "#company"
+
+[[fields]]
+column = "Suburb"
+selector = "#suburb"
+required = true
+
+[[fields]]
+column = "State"
+selector = "#state"
+type = "select"
+required = true
+choices = ["WA", "NSW", "VIC", "QLD", "SA", "TAS", "NT", "ACT"]
+
+[[fields]]
+column = "Postcode"
+selector = "#postcode"
+required = true
+zfill = 4                              # Excel turns 0800 into 800, this puts the zero back
+pattern = '^\d{4}$'
+message = "Postcode must be 4 digits"
+
+[[fields]]
+column = "Service"
+selector = "#service"
+type = "select"
+required = true
+choices = ["Process Audit", "Automation Pilot", "Dashboard Build", "Forecasting"]
+
+[[fields]]
+column = "Start Date"
+selector = "#start_date"
+type = "date"
+required = true
+
+[[fields]]
+column = "Updates"
+selector = "#consent"
+type = "checkbox"
+
+[[fields]]
+column = "Notes"
+selector = "#notes"
